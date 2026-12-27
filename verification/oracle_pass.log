@@ -1,0 +1,51 @@
+/Users/peixiaokong/.gemini/antigravity/scratch/.venv-adobs/lib/python3.12/site-packages/pytest_asyncio/plugin.py:208: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-8.3.4, pluggy-1.7.0 -- /Users/peixiaokong/.gemini/antigravity/scratch/.venv-adobs/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/peixiaokong/.gemini/antigravity/scratch/b4-harbor-media-pipeline-evolution
+plugins: asyncio-0.24.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, default_loop_scope=None
+collecting ... collected 36 items
+
+tests/test_outputs.py::test_01_legacy_health_endpoint PASSED             [  2%]
+tests/test_outputs.py::test_02_legacy_seeded_asset_01_readable PASSED    [  5%]
+tests/test_outputs.py::test_03_legacy_seeded_asset_02_readable PASSED    [  8%]
+tests/test_outputs.py::test_04_legacy_missing_asset_returns_404 PASSED   [ 11%]
+tests/test_outputs.py::test_05_legacy_whole_asset_upload_stores_sha256_and_bytes PASSED [ 13%]
+tests/test_outputs.py::test_06_legacy_single_rendition_package PASSED    [ 16%]
+tests/test_outputs.py::test_07_legacy_playlist_served_with_hls_directives PASSED [ 19%]
+tests/test_outputs.py::test_08_legacy_package_missing_asset_404 PASSED   [ 22%]
+tests/test_outputs.py::test_09_legacy_raw_subtitle_save PASSED           [ 25%]
+tests/test_outputs.py::test_10_legacy_job_enqueue_and_get PASSED         [ 27%]
+tests/test_outputs.py::test_11_legacy_job_fifo_executes_to_completed PASSED [ 30%]
+tests/test_outputs.py::test_12_legacy_job_missing_asset_404 PASSED       [ 33%]
+tests/test_outputs.py::test_13_m1_resumable_session_and_inorder_complete PASSED [ 36%]
+tests/test_outputs.py::test_14_m1_out_of_order_chunks_assemble_strictly_by_index PASSED [ 38%]
+tests/test_outputs.py::test_15_m1_chunk_upload_idempotent_dedup_and_conflict_409 PASSED [ 41%]
+tests/test_outputs.py::test_16_m1_bad_chunk_sha256_rejected_400 PASSED   [ 44%]
+tests/test_outputs.py::test_17_m1_missing_chunk_complete_returns_409 PASSED [ 47%]
+tests/test_outputs.py::test_18_m1_final_assembled_sha256_mismatch_returns_422 PASSED [ 50%]
+tests/test_outputs.py::test_19_m2_abr_package_default_three_renditions_master_and_media PASSED [ 52%]
+tests/test_outputs.py::test_20_m2_targetduration_rfc8216_ceil_invariant PASSED [ 55%]
+tests/test_outputs.py::test_21_m2_master_playlist_sorted_bandwidth_descending_with_codecs PASSED [ 58%]
+tests/test_outputs.py::test_22_m2_media_playlist_has_exact_extinf_segments_and_endlist PASSED [ 61%]
+tests/test_outputs.py::test_23_m2_end_to_end_chunk_upload_into_abr_packaging PASSED [ 63%]
+tests/test_outputs.py::test_24_m2_invalid_segment_durations_and_missing_asset_rejected PASSED [ 66%]
+tests/test_outputs.py::test_25_m3_webvtt_positive_offset_sync_and_serving PASSED [ 69%]
+tests/test_outputs.py::test_26_m3_webvtt_negative_offset_clamps_start_to_zero PASSED [ 72%]
+tests/test_outputs.py::test_27_m3_webvtt_negative_offset_drops_nonpositive_end_cues PASSED [ 75%]
+tests/test_outputs.py::test_28_m3_webvtt_overlap_repair_monotonic_non_overlapping PASSED [ 77%]
+tests/test_outputs.py::test_29_m3_subtitles_auto_linked_into_abr_master_playlist PASSED [ 80%]
+tests/test_outputs.py::test_30_m3_malformed_webvtt_rejected_400 PASSED   [ 83%]
+tests/test_outputs.py::test_31_m4_priority_preemption_runs_higher_priority_first PASSED [ 86%]
+tests/test_outputs.py::test_32_m4_dag_dependencies_block_downstream_until_parent_completes PASSED [ 88%]
+tests/test_outputs.py::test_33_m4_circular_dag_dependency_rejected_400 PASSED [ 91%]
+tests/test_outputs.py::test_34_m4_exponential_backoff_retry_and_eventual_recovery PASSED [ 94%]
+tests/test_outputs.py::test_35_m4_retry_exhaustion_transitions_to_dead_letter PASSED [ 97%]
+tests/test_outputs.py::test_36_m4_job_key_idempotency_and_16_thread_concurrent_tick_no_duplicates PASSED [100%]
+
+- generated xml file: /Users/peixiaokong/.gemini/antigravity/scratch/b4-harbor-media-pipeline-evolution/verification/junit_oracle.xml -
+============================== 36 passed in 0.47s ==============================

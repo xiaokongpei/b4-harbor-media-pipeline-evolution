@@ -1,0 +1,175 @@
+{
+  "task_id": "b4-harbor-media-pipeline-evolution",
+  "generated_at": "2026-12-27T08:36:17.375557+00:00",
+  "total_mutants": 18,
+  "killed": 18,
+  "survived": 0,
+  "kill_rate": 1.0,
+  "threshold": 0.9,
+  "passed": true,
+  "total_duration_s": 8.033,
+  "mutants": [
+    {
+      "id": "MUT-01",
+      "milestone": "M1",
+      "file": "app/upload/resumable.py",
+      "description": "Assemble chunks in reverse index order instead of strict 0..N-1 order",
+      "status": "KILLED",
+      "duration_s": 0.324,
+      "caught_by": "FAILED tests/test_outputs.py::test_13_m1_resumable_session_and_inorder_complete"
+    },
+    {
+      "id": "MUT-02",
+      "milestone": "M1",
+      "file": "app/upload/resumable.py",
+      "description": "Skip per-chunk SHA-256 integrity verification",
+      "status": "KILLED",
+      "duration_s": 0.346,
+      "caught_by": "FAILED tests/test_outputs.py::test_16_m1_bad_chunk_sha256_rejected_400 - asse..."
+    },
+    {
+      "id": "MUT-03",
+      "milestone": "M1",
+      "file": "app/upload/resumable.py",
+      "description": "Skip duplicate chunk idempotent deduplication and conflict 409 check",
+      "status": "KILLED",
+      "duration_s": 0.403,
+      "caught_by": "FAILED tests/test_outputs.py::test_15_m1_chunk_upload_idempotent_dedup_and_conflict_409"
+    },
+    {
+      "id": "MUT-04",
+      "milestone": "M1",
+      "file": "app/upload/resumable.py",
+      "description": "Silently skip missing chunks during complete instead of returning HTTP 409",
+      "status": "KILLED",
+      "duration_s": 0.364,
+      "caught_by": "FAILED tests/test_outputs.py::test_17_m1_missing_chunk_complete_returns_409"
+    },
+    {
+      "id": "MUT-05",
+      "milestone": "M1",
+      "file": "app/upload/resumable.py",
+      "description": "Skip final assembled SHA-256 verification (422)",
+      "status": "KILLED",
+      "duration_s": 0.378,
+      "caught_by": "FAILED tests/test_outputs.py::test_18_m1_final_assembled_sha256_mismatch_returns_422"
+    },
+    {
+      "id": "MUT-06",
+      "milestone": "M2",
+      "file": "app/media/abr_packager.py",
+      "description": "Use math.floor instead of math.ceil for RFC 8216 EXT-X-TARGETDURATION",
+      "status": "KILLED",
+      "duration_s": 0.391,
+      "caught_by": "FAILED tests/test_outputs.py::test_20_m2_targetduration_rfc8216_ceil_invariant"
+    },
+    {
+      "id": "MUT-07",
+      "milestone": "M2",
+      "file": "app/media/abr_packager.py",
+      "description": "Omit #EXT-X-ENDLIST terminator from media playlists",
+      "status": "KILLED",
+      "duration_s": 0.41,
+      "caught_by": "FAILED tests/test_outputs.py::test_22_m2_media_playlist_has_exact_extinf_segments_and_endlist"
+    },
+    {
+      "id": "MUT-08",
+      "milestone": "M2",
+      "file": "app/media/abr_packager.py",
+      "description": "Sort master playlist renditions ascending instead of descending bandwidth",
+      "status": "KILLED",
+      "duration_s": 0.422,
+      "caught_by": "FAILED tests/test_outputs.py::test_21_m2_master_playlist_sorted_bandwidth_descending_with_codecs"
+    },
+    {
+      "id": "MUT-09",
+      "milestone": "M2",
+      "file": "app/media/abr_packager.py",
+      "description": "Drop #EXT-X-MEDIA subtitle linkage and SUBTITLES group attribute in master.m3u8",
+      "status": "KILLED",
+      "duration_s": 0.473,
+      "caught_by": "FAILED tests/test_outputs.py::test_29_m3_subtitles_auto_linked_into_abr_master_playlist"
+    },
+    {
+      "id": "MUT-10",
+      "milestone": "M3",
+      "file": "app/subtitle/vtt_sync.py",
+      "description": "Drop cues with shifted start_ms < 0 instead of clamping start to 00:00:00.000",
+      "status": "KILLED",
+      "duration_s": 0.437,
+      "caught_by": "FAILED tests/test_outputs.py::test_26_m3_webvtt_negative_offset_clamps_start_to_zero"
+    },
+    {
+      "id": "MUT-11",
+      "milestone": "M3",
+      "file": "app/subtitle/vtt_sync.py",
+      "description": "Keep cues with shifted end_ms <= 0 alive instead of dropping them",
+      "status": "KILLED",
+      "duration_s": 0.44,
+      "caught_by": "FAILED tests/test_outputs.py::test_27_m3_webvtt_negative_offset_drops_nonpositive_end_cues"
+    },
+    {
+      "id": "MUT-12",
+      "milestone": "M3",
+      "file": "app/subtitle/vtt_sync.py",
+      "description": "Skip deterministic overlapping WebVTT cue repair",
+      "status": "KILLED",
+      "duration_s": 0.456,
+      "caught_by": "FAILED tests/test_outputs.py::test_28_m3_webvtt_overlap_repair_monotonic_non_overlapping"
+    },
+    {
+      "id": "MUT-13",
+      "milestone": "M3",
+      "file": "app/subtitle/vtt_sync.py",
+      "description": "Accept headerless WebVTT text instead of enforcing strict WEBVTT header (400)",
+      "status": "KILLED",
+      "duration_s": 0.477,
+      "caught_by": "FAILED tests/test_outputs.py::test_30_m3_malformed_webvtt_rejected_400 - asse..."
+    },
+    {
+      "id": "MUT-14",
+      "milestone": "M4",
+      "file": "app/scheduler/priority_dag.py",
+      "description": "Schedule FIFO by created_at_ms instead of priority preemption",
+      "status": "KILLED",
+      "duration_s": 0.49,
+      "caught_by": "FAILED tests/test_outputs.py::test_31_m4_priority_preemption_runs_higher_priority_first"
+    },
+    {
+      "id": "MUT-15",
+      "milestone": "M4",
+      "file": "app/scheduler/priority_dag.py",
+      "description": "Ignore depends_on DAG readiness gating when claiming jobs",
+      "status": "KILLED",
+      "duration_s": 0.501,
+      "caught_by": "FAILED tests/test_outputs.py::test_32_m4_dag_dependencies_block_downstream_until_parent_completes"
+    },
+    {
+      "id": "MUT-16",
+      "milestone": "M4",
+      "file": "app/scheduler/priority_dag.py",
+      "description": "Bypass circular dependency detection in DAG edge updates",
+      "status": "KILLED",
+      "duration_s": 0.504,
+      "caught_by": "FAILED tests/test_outputs.py::test_33_m4_circular_dag_dependency_rejected_400"
+    },
+    {
+      "id": "MUT-17",
+      "milestone": "M4",
+      "file": "app/scheduler/priority_dag.py",
+      "description": "Use linear backoff (base * attempt) instead of exponential backoff (base * 2^(attempt-1))",
+      "status": "KILLED",
+      "duration_s": 0.529,
+      "caught_by": "FAILED tests/test_outputs.py::test_34_m4_exponential_backoff_retry_and_eventual_recovery"
+    },
+    {
+      "id": "MUT-18",
+      "milestone": "M4",
+      "file": "app/scheduler/priority_dag.py",
+      "description": "Never transition exhausted retries into dead_letter state",
+      "status": "KILLED",
+      "duration_s": 0.551,
+      "caught_by": "FAILED tests/test_outputs.py::test_35_m4_retry_exhaustion_transitions_to_dead_letter"
+    }
+  ]
+}

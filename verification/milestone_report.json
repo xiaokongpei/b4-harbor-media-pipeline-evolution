@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-12-27T08:36:08.026465+00:00",
+  "milestones": [
+    {
+      "milestone": "M1",
+      "exit_code": 0,
+      "passed": true,
+      "summary": "6 passed, 30 deselected in 0.18s"
+    },
+    {
+      "milestone": "M2",
+      "exit_code": 0,
+      "passed": true,
+      "summary": "6 passed, 30 deselected in 0.17s"
+    },
+    {
+      "milestone": "M3",
+      "exit_code": 0,
+      "passed": true,
+      "summary": "6 passed, 30 deselected in 0.17s"
+    },
+    {
+      "milestone": "M4",
+      "exit_code": 0,
+      "passed": true,
+      "summary": "6 passed, 30 deselected in 0.26s"
+    }
+  ]
+}

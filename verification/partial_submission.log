@@ -1,0 +1,564 @@
+/Users/peixiaokong/.gemini/antigravity/scratch/.venv-adobs/lib/python3.12/site-packages/pytest_asyncio/plugin.py:208: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-8.3.4, pluggy-1.7.0 -- /Users/peixiaokong/.gemini/antigravity/scratch/.venv-adobs/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/peixiaokong/.gemini/antigravity/scratch/b4-harbor-media-pipeline-evolution
+plugins: asyncio-0.24.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, default_loop_scope=None
+collecting ... collected 36 items
+
+tests/test_outputs.py::test_01_legacy_health_endpoint PASSED             [  2%]
+tests/test_outputs.py::test_02_legacy_seeded_asset_01_readable PASSED    [  5%]
+tests/test_outputs.py::test_03_legacy_seeded_asset_02_readable PASSED    [  8%]
+tests/test_outputs.py::test_04_legacy_missing_asset_returns_404 PASSED   [ 11%]
+tests/test_outputs.py::test_05_legacy_whole_asset_upload_stores_sha256_and_bytes PASSED [ 13%]
+tests/test_outputs.py::test_06_legacy_single_rendition_package PASSED    [ 16%]
+tests/test_outputs.py::test_07_legacy_playlist_served_with_hls_directives PASSED [ 19%]
+tests/test_outputs.py::test_08_legacy_package_missing_asset_404 PASSED   [ 22%]
+tests/test_outputs.py::test_09_legacy_raw_subtitle_save PASSED           [ 25%]
+tests/test_outputs.py::test_10_legacy_job_enqueue_and_get PASSED         [ 27%]
+tests/test_outputs.py::test_11_legacy_job_fifo_executes_to_completed PASSED [ 30%]
+tests/test_outputs.py::test_12_legacy_job_missing_asset_404 PASSED       [ 33%]
+tests/test_outputs.py::test_13_m1_resumable_session_and_inorder_complete FAILED [ 36%]
+tests/test_outputs.py::test_14_m1_out_of_order_chunks_assemble_strictly_by_index FAILED [ 38%]
+tests/test_outputs.py::test_15_m1_chunk_upload_idempotent_dedup_and_conflict_409 FAILED [ 41%]
+tests/test_outputs.py::test_16_m1_bad_chunk_sha256_rejected_400 FAILED   [ 44%]
+tests/test_outputs.py::test_17_m1_missing_chunk_complete_returns_409 FAILED [ 47%]
+tests/test_outputs.py::test_18_m1_final_assembled_sha256_mismatch_returns_422 FAILED [ 50%]
+tests/test_outputs.py::test_19_m2_abr_package_default_three_renditions_master_and_media FAILED [ 52%]
+tests/test_outputs.py::test_20_m2_targetduration_rfc8216_ceil_invariant FAILED [ 55%]
+tests/test_outputs.py::test_21_m2_master_playlist_sorted_bandwidth_descending_with_codecs FAILED [ 58%]
+tests/test_outputs.py::test_22_m2_media_playlist_has_exact_extinf_segments_and_endlist FAILED [ 61%]
+tests/test_outputs.py::test_23_m2_end_to_end_chunk_upload_into_abr_packaging FAILED [ 63%]
+tests/test_outputs.py::test_24_m2_invalid_segment_durations_and_missing_asset_rejected FAILED [ 66%]
+tests/test_outputs.py::test_25_m3_webvtt_positive_offset_sync_and_serving FAILED [ 69%]
+tests/test_outputs.py::test_26_m3_webvtt_negative_offset_clamps_start_to_zero FAILED [ 72%]
+tests/test_outputs.py::test_27_m3_webvtt_negative_offset_drops_nonpositive_end_cues FAILED [ 75%]
+tests/test_outputs.py::test_28_m3_webvtt_overlap_repair_monotonic_non_overlapping FAILED [ 77%]
+tests/test_outputs.py::test_29_m3_subtitles_auto_linked_into_abr_master_playlist FAILED [ 80%]
+tests/test_outputs.py::test_30_m3_malformed_webvtt_rejected_400 FAILED   [ 83%]
+tests/test_outputs.py::test_31_m4_priority_preemption_runs_higher_priority_first FAILED [ 86%]
+tests/test_outputs.py::test_32_m4_dag_dependencies_block_downstream_until_parent_completes FAILED [ 88%]
+tests/test_outputs.py::test_33_m4_circular_dag_dependency_rejected_400 FAILED [ 91%]
+tests/test_outputs.py::test_34_m4_exponential_backoff_retry_and_eventual_recovery FAILED [ 94%]
+tests/test_outputs.py::test_35_m4_retry_exhaustion_transitions_to_dead_letter FAILED [ 97%]
+tests/test_outputs.py::test_36_m4_job_key_idempotency_and_16_thread_concurrent_tick_no_duplicates FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_13_m1_resumable_session_and_inorder_complete _______________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108321460>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_13_m1_resumable_session_a0'), clock=<app.common.config.VirtualClock object at 0x108323800>))
+
+    def test_13_m1_resumable_session_and_inorder_complete(app_ctx):
+        app, cfg = app_ctx
+        chunks = [b"FRAME_HEADER_000|", b"FRAME_BODY_001|", b"FRAME_TRAILER_002"]
+        full = b"".join(chunks)
+        full_sha = hashlib.sha256(full).hexdigest()
+    
+        r_sess = _req(
+            app,
+            "POST",
+            "/v1/uploads/sessions",
+            {
+                "asset_id": "asset_m1_inorder",
+                "title": "In-Order Upload",
+                "total_chunks": len(chunks),
+                "expected_sha256": full_sha,
+                "duration_ms": 14000,
+            },
+        )
+>       assert r_sess.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:156: AssertionError
+__________ test_14_m1_out_of_order_chunks_assemble_strictly_by_index ___________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108316480>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_14_m1_out_of_order_chunks0'), clock=<app.common.config.VirtualClock object at 0x1083153a0>))
+
+    def test_14_m1_out_of_order_chunks_assemble_strictly_by_index(app_ctx):
+        app, cfg = app_ctx
+        chunks = [b"CHUNK_ZERO::", b"CHUNK_ONE::", b"CHUNK_TWO::", b"CHUNK_THREE!"]
+        full = b"".join(chunks)
+        full_sha = hashlib.sha256(full).hexdigest()
+    
+        r_sess = _req(
+            app,
+            "POST",
+            "/v1/uploads/sessions",
+            {
+                "asset_id": "asset_m1_ooo",
+                "title": "Out Of Order Clip",
+                "total_chunks": 4,
+                "expected_sha256": full_sha,
+                "duration_ms": 10000,
+            },
+        )
+>       assert r_sess.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:193: AssertionError
+__________ test_15_m1_chunk_upload_idempotent_dedup_and_conflict_409 ___________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1082ee4e0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_15_m1_chunk_upload_idempo0'), clock=<app.common.config.VirtualClock object at 0x1082d9850>))
+
+    def test_15_m1_chunk_upload_idempotent_dedup_and_conflict_409(app_ctx):
+        app, _ = app_ctx
+        c0 = b"IDEMPOTENT_CHUNK_DATA_00"
+        c1 = b"IDEMPOTENT_CHUNK_DATA_01"
+        full_sha = hashlib.sha256(c0 + c1).hexdigest()
+        r_sess = _req(
+            app,
+            "POST",
+            "/v1/uploads/sessions",
+            {
+                "asset_id": "asset_m1_dedup",
+                "title": "Dedup Clip",
+                "total_chunks": 2,
+                "expected_sha256": full_sha,
+                "duration_ms": 8000,
+            },
+        )
+>       assert r_sess.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:225: AssertionError
+___________________ test_16_m1_bad_chunk_sha256_rejected_400 ___________________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x10829eab0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_16_m1_bad_chunk_sha256_re0'), clock=<app.common.config.VirtualClock object at 0x10825fe00>))
+
+    def test_16_m1_bad_chunk_sha256_rejected_400(app_ctx):
+        app, _ = app_ctx
+        raw = b"CORRUPTED_IN_TRANSIT_CHUNK"
+        b64, real_sha = _b64_and_sha(raw)
+        r_sess = _req(
+            app,
+            "POST",
+            "/v1/uploads/sessions",
+            {
+                "asset_id": "asset_m1_badchunk",
+                "title": "Corrupt Chunk Test",
+                "total_chunks": 1,
+                "expected_sha256": real_sha,
+                "duration_ms": 4000,
+            },
+        )
+>       assert r_sess.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:258: AssertionError
+________________ test_17_m1_missing_chunk_complete_returns_409 _________________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108356a20>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_17_m1_missing_chunk_compl0'), clock=<app.common.config.VirtualClock object at 0x1083566c0>))
+
+    def test_17_m1_missing_chunk_complete_returns_409(app_ctx):
+        app, _ = app_ctx
+        c0, c1, c2 = b"AAA", b"BBB", b"CCC"
+        full_sha = hashlib.sha256(c0 + c1 + c2).hexdigest()
+        r_sess = _req(
+            app,
+            "POST",
+            "/v1/uploads/sessions",
+            {
+                "asset_id": "asset_m1_missing",
+                "title": "Missing Chunk Test",
+                "total_chunks": 3,
+                "expected_sha256": full_sha,
+                "duration_ms": 6000,
+            },
+        )
+>       assert r_sess.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:282: AssertionError
+____________ test_18_m1_final_assembled_sha256_mismatch_returns_422 ____________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1082c2660>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_18_m1_final_assembled_sha0'), clock=<app.common.config.VirtualClock object at 0x1082c17c0>))
+
+    def test_18_m1_final_assembled_sha256_mismatch_returns_422(app_ctx):
+        app, _ = app_ctx
+        c0, c1 = b"VALID_PART_A", b"VALID_PART_B"
+        bogus_final_sha = "f" * 64
+        r_sess = _req(
+            app,
+            "POST",
+            "/v1/uploads/sessions",
+            {
+                "asset_id": "asset_m1_mismatch",
+                "title": "Final Hash Mismatch",
+                "total_chunks": 2,
+                "expected_sha256": bogus_final_sha,
+                "duration_ms": 6000,
+            },
+        )
+>       assert r_sess.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:310: AssertionError
+_______ test_19_m2_abr_package_default_three_renditions_master_and_media _______
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x10829e480>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_19_m2_abr_package_default0'), clock=<app.common.config.VirtualClock object at 0x10829d520>))
+
+    def test_19_m2_abr_package_default_three_renditions_master_and_media(app_ctx):
+        app, _ = app_ctx
+        r = _req(app, "POST", "/v1/assets/asset_seed_01/abr-package", {})
+>       assert r.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:328: AssertionError
+_______________ test_20_m2_targetduration_rfc8216_ceil_invariant _______________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1082ef7d0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_20_m2_targetduration_rfc80'), clock=<app.common.config.VirtualClock object at 0x1082db5f0>))
+
+    def test_20_m2_targetduration_rfc8216_ceil_invariant(app_ctx):
+        app, _ = app_ctx
+        r = _req(
+            app,
+            "POST",
+            "/v1/assets/asset_seed_01/abr-package",
+            {"segment_durations_s": [4.1, 5.25, 3.9]},
+        )
+>       assert r.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:353: AssertionError
+______ test_21_m2_master_playlist_sorted_bandwidth_descending_with_codecs ______
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1083228a0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_21_m2_master_playlist_sor0'), clock=<app.common.config.VirtualClock object at 0x1082ec890>))
+
+    def test_21_m2_master_playlist_sorted_bandwidth_descending_with_codecs(app_ctx):
+        app, _ = app_ctx
+        custom_ladder = [
+            {"profile": "360p", "bandwidth": 800_000, "resolution": "640x360", "codecs": "avc1.42e01e,mp4a.40.2"},
+            {"profile": "1080p", "bandwidth": 6_200_000, "resolution": "1920x1080", "codecs": "avc1.640028,mp4a.40.2"},
+            {"profile": "720p", "bandwidth": 3_100_000, "resolution": "1280x720", "codecs": "avc1.4d401f,mp4a.40.2"},
+        ]
+        r = _req(app, "POST", "/v1/assets/asset_seed_02/abr-package", {"renditions": custom_ladder})
+>       assert r.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:371: AssertionError
+_______ test_22_m2_media_playlist_has_exact_extinf_segments_and_endlist ________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108316600>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_22_m2_media_playlist_has_0'), clock=<app.common.config.VirtualClock object at 0x108316450>))
+
+    def test_22_m2_media_playlist_has_exact_extinf_segments_and_endlist(app_ctx):
+        app, _ = app_ctx
+        r = _req(
+            app,
+            "POST",
+            "/v1/assets/asset_seed_01/abr-package",
+            {"segment_durations_s": [2.5, 4.0, 3.125]},
+        )
+>       assert r.status_code == 200 and r.json()["segment_count"] == 3
+E       assert (404 == 200)
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:392: AssertionError
+____________ test_23_m2_end_to_end_chunk_upload_into_abr_packaging _____________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108387860>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_23_m2_end_to_end_chunk_up0'), clock=<app.common.config.VirtualClock object at 0x10836b9e0>))
+
+    def test_23_m2_end_to_end_chunk_upload_into_abr_packaging(app_ctx):
+        app, _ = app_ctx
+        c0, c1 = b"E2E_GOP_00_", b"E2E_GOP_01_"
+        full_sha = hashlib.sha256(c0 + c1).hexdigest()
+    
+>       sid = _req(
+            app,
+            "POST",
+            "/v1/uploads/sessions",
+            {
+                "asset_id": "asset_e2e_m1_m2",
+                "title": "E2E Pipeline Clip",
+                "total_chunks": 2,
+                "expected_sha256": full_sha,
+                "duration_ms": 11000,
+            },
+        ).json()["session_id"]
+E       KeyError: 'session_id'
+
+tests/test_outputs.py:409: KeyError
+_______ test_24_m2_invalid_segment_durations_and_missing_asset_rejected ________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x10836b2c0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_24_m2_invalid_segment_dur0'), clock=<app.common.config.VirtualClock object at 0x10836b020>))
+
+    def test_24_m2_invalid_segment_durations_and_missing_asset_rejected(app_ctx):
+        app, _ = app_ctx
+        # Confirm endpoint exists on valid asset first (ensures baseline fails)
+        ok = _req(app, "POST", "/v1/assets/asset_seed_01/abr-package", {"segment_durations_s": [4.0]})
+>       assert ok.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:436: AssertionError
+______________ test_25_m3_webvtt_positive_offset_sync_and_serving ______________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108316480>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_25_m3_webvtt_positive_off0'), clock=<app.common.config.VirtualClock object at 0x108384aa0>))
+
+    def test_25_m3_webvtt_positive_offset_sync_and_serving(app_ctx):
+        app, _ = app_ctx
+        r = _req(
+            app,
+            "POST",
+            "/v1/assets/asset_seed_01/subtitles/sync",
+            {
+                "language": "en",
+                "label": "English",
+                "vtt_content": SAMPLE_VTT,
+                "offset_ms": 1500,
+                "default": True,
+            },
+        )
+>       assert r.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:483: AssertionError
+____________ test_26_m3_webvtt_negative_offset_clamps_start_to_zero ____________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1083205c0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_26_m3_webvtt_negative_off0'), clock=<app.common.config.VirtualClock object at 0x108322f90>))
+
+    def test_26_m3_webvtt_negative_offset_clamps_start_to_zero(app_ctx):
+        app, _ = app_ctx
+        vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nClamped intro caption\n"
+        r = _req(
+            app,
+            "POST",
+            "/v1/assets/asset_seed_01/subtitles/sync",
+            {
+                "language": "en",
+                "label": "English",
+                "vtt_content": vtt,
+                "offset_ms": -2000,
+            },
+        )
+>       assert r.status_code == 200 and r.json()["cue_count"] == 1
+E       assert (404 == 200)
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:511: AssertionError
+_________ test_27_m3_webvtt_negative_offset_drops_nonpositive_end_cues _________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1082efd10>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_27_m3_webvtt_negative_off0'), clock=<app.common.config.VirtualClock object at 0x1082efe00>))
+
+    def test_27_m3_webvtt_negative_offset_drops_nonpositive_end_cues(app_ctx):
+        app, _ = app_ctx
+        vtt = (
+            "WEBVTT\n\n"
+            "00:00:00.500 --> 00:00:01.500\nShould be dropped\n\n"
+            "00:00:03.000 --> 00:00:05.000\nRemains visible\n"
+        )
+        r = _req(
+            app,
+            "POST",
+            "/v1/assets/asset_seed_01/subtitles/sync",
+            {
+                "language": "en",
+                "label": "English",
+                "vtt_content": vtt,
+                "offset_ms": -2000,
+            },
+        )
+>       assert r.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:536: AssertionError
+__________ test_28_m3_webvtt_overlap_repair_monotonic_non_overlapping __________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x10829c9e0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_28_m3_webvtt_overlap_repa0'), clock=<app.common.config.VirtualClock object at 0x108356c90>))
+
+    def test_28_m3_webvtt_overlap_repair_monotonic_non_overlapping(app_ctx):
+        app, _ = app_ctx
+        overlapping_vtt = (
+            "WEBVTT\n\n"
+            "00:00:01.000 --> 00:00:05.000\nFirst overlapping line\n\n"
+            "00:00:03.000 --> 00:00:07.000\nSecond overlapping line\n\n"
+            "00:00:02.000 --> 00:00:04.000\nOut of order middle line\n"
+        )
+        r = _req(
+            app,
+            "POST",
+            "/v1/assets/asset_seed_01/subtitles/sync",
+            {
+                "language": "en",
+                "label": "English",
+                "vtt_content": overlapping_vtt,
+                "offset_ms": 0,
+            },
+        )
+>       assert r.status_code == 200 and r.json()["overlaps_repaired"] >= 2
+E       assert (404 == 200)
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:564: AssertionError
+__________ test_29_m3_subtitles_auto_linked_into_abr_master_playlist ___________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108396750>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_29_m3_subtitles_auto_link0'), clock=<app.common.config.VirtualClock object at 0x108397a40>))
+
+    def test_29_m3_subtitles_auto_linked_into_abr_master_playlist(app_ctx):
+        app, _ = app_ctx
+>       assert _req(app, "POST", "/v1/assets/asset_seed_01/abr-package", {}).status_code == 200
+E       AssertionError: assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+E        +    where <Response [404 Not Found]> = _req(<fastapi.applications.FastAPI object at 0x108396750>, 'POST', '/v1/assets/asset_seed_01/abr-package', {})
+
+tests/test_outputs.py:578: AssertionError
+___________________ test_30_m3_malformed_webvtt_rejected_400 ___________________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1082c05c0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_30_m3_malformed_webvtt_re0'), clock=<app.common.config.VirtualClock object at 0x1082c18b0>))
+
+    def test_30_m3_malformed_webvtt_rejected_400(app_ctx):
+        app, _ = app_ctx
+        # Confirm endpoint works on valid input first
+        ok = _req(
+            app,
+            "POST",
+            "/v1/assets/asset_seed_01/subtitles/sync",
+            {"language": "en", "label": "English", "vtt_content": SAMPLE_VTT, "offset_ms": 0},
+        )
+>       assert ok.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:617: AssertionError
+__________ test_31_m4_priority_preemption_runs_higher_priority_first ___________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1082d9190>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_31_m4_priority_preemption0'), clock=<app.common.config.VirtualClock object at 0x10829f7d0>))
+
+    def test_31_m4_priority_preemption_runs_higher_priority_first(app_ctx):
+        app, cfg = app_ctx
+        j_low = _req(app, "POST", "/v1/scheduler/jobs", {"job_key": "p_low", "asset_id": "asset_seed_01", "stage": "transcode", "priority": 10})
+        cfg.clock.advance_ms(10)
+        j_med = _req(app, "POST", "/v1/scheduler/jobs", {"job_key": "p_med", "asset_id": "asset_seed_01", "stage": "package", "priority": 50})
+        cfg.clock.advance_ms(10)
+        j_high = _req(app, "POST", "/v1/scheduler/jobs", {"job_key": "p_high", "asset_id": "asset_seed_01", "stage": "publish", "priority": 95})
+>       assert j_low.status_code == 200 and j_med.status_code == 200 and j_high.status_code == 200
+E       assert (404 == 200)
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:647: AssertionError
+_____ test_32_m4_dag_dependencies_block_downstream_until_parent_completes ______
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108301b80>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_32_m4_dag_dependencies_bl0'), clock=<app.common.config.VirtualClock object at 0x1082ef4d0>))
+
+    def test_32_m4_dag_dependencies_block_downstream_until_parent_completes(app_ctx):
+        app, _ = app_ctx
+        a = _req(app, "POST", "/v1/scheduler/jobs", {"job_key": "dag_a", "asset_id": "asset_seed_01", "stage": "transcode", "priority": 20})
+>       assert a.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:659: AssertionError
+_______________ test_33_m4_circular_dag_dependency_rejected_400 ________________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108323f20>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_33_m4_circular_dag_depend0'), clock=<app.common.config.VirtualClock object at 0x1083877a0>))
+
+    def test_33_m4_circular_dag_dependency_rejected_400(app_ctx):
+        app, _ = app_ctx
+>       a_id = _req(app, "POST", "/v1/scheduler/jobs", {"job_key": "cyc_a", "asset_id": "asset_seed_01", "stage": "transcode"}).json()["job_id"]
+E       KeyError: 'job_id'
+
+tests/test_outputs.py:678: KeyError
+__________ test_34_m4_exponential_backoff_retry_and_eventual_recovery __________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x108396db0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_34_m4_exponential_backoff0'), clock=<app.common.config.VirtualClock object at 0x10836b5f0>))
+
+    def test_34_m4_exponential_backoff_retry_and_eventual_recovery(app_ctx):
+        app, cfg = app_ctx
+        t0 = cfg.clock.now_ms()
+        rj = _req(
+            app,
+            "POST",
+            "/v1/scheduler/jobs",
+            {
+                "job_key": "backoff_job",
+                "asset_id": "asset_seed_01",
+                "stage": "transcode",
+                "priority": 80,
+                "max_retries": 3,
+                "base_backoff_ms": 1000,
+                "simulate_failures": 3,
+            },
+        )
+>       assert rj.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:708: AssertionError
+____________ test_35_m4_retry_exhaustion_transitions_to_dead_letter ____________
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x10839c410>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_35_m4_retry_exhaustion_tr0'), clock=<app.common.config.VirtualClock object at 0x10839fc50>))
+
+    def test_35_m4_retry_exhaustion_transitions_to_dead_letter(app_ctx):
+        app, cfg = app_ctx
+        rj = _req(
+            app,
+            "POST",
+            "/v1/scheduler/jobs",
+            {
+                "job_key": "dlq_job",
+                "asset_id": "asset_seed_01",
+                "stage": "transcode",
+                "max_retries": 1,
+                "base_backoff_ms": 500,
+                "simulate_failures": 5,
+            },
+        )
+>       assert rj.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:764: AssertionError
+__ test_36_m4_job_key_idempotency_and_16_thread_concurrent_tick_no_duplicates __
+
+app_ctx = (<fastapi.applications.FastAPI object at 0x1083e3da0>, PlatformConfig(data_dir=PosixPath('/private/var/folders/2k/3f7f...eixiaokong/pytest-148/test_36_m4_job_key_idempotency0'), clock=<app.common.config.VirtualClock object at 0x1083e3bf0>))
+
+    def test_36_m4_job_key_idempotency_and_16_thread_concurrent_tick_no_duplicates(app_ctx):
+        app, _ = app_ctx
+        # 1. job_key idempotency check
+        r1 = _req(app, "POST", "/v1/scheduler/jobs", {"job_key": "idem_key_01", "asset_id": "asset_seed_01", "stage": "transcode", "priority": 70})
+        r2 = _req(app, "POST", "/v1/scheduler/jobs", {"job_key": "idem_key_01", "asset_id": "asset_seed_01", "stage": "transcode", "priority": 70})
+>       assert r1.status_code == 200 and r2.status_code == 200
+E       assert (404 == 200)
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_outputs.py:788: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outputs.py::test_13_m1_resumable_session_and_inorder_complete
+FAILED tests/test_outputs.py::test_14_m1_out_of_order_chunks_assemble_strictly_by_index
+FAILED tests/test_outputs.py::test_15_m1_chunk_upload_idempotent_dedup_and_conflict_409
+FAILED tests/test_outputs.py::test_16_m1_bad_chunk_sha256_rejected_400 - asse...
+FAILED tests/test_outputs.py::test_17_m1_missing_chunk_complete_returns_409
+FAILED tests/test_outputs.py::test_18_m1_final_assembled_sha256_mismatch_returns_422
+FAILED tests/test_outputs.py::test_19_m2_abr_package_default_three_renditions_master_and_media
+FAILED tests/test_outputs.py::test_20_m2_targetduration_rfc8216_ceil_invariant
+FAILED tests/test_outputs.py::test_21_m2_master_playlist_sorted_bandwidth_descending_with_codecs
+FAILED tests/test_outputs.py::test_22_m2_media_playlist_has_exact_extinf_segments_and_endlist
+FAILED tests/test_outputs.py::test_23_m2_end_to_end_chunk_upload_into_abr_packaging
+FAILED tests/test_outputs.py::test_24_m2_invalid_segment_durations_and_missing_asset_rejected
+FAILED tests/test_outputs.py::test_25_m3_webvtt_positive_offset_sync_and_serving
+FAILED tests/test_outputs.py::test_26_m3_webvtt_negative_offset_clamps_start_to_zero
+FAILED tests/test_outputs.py::test_27_m3_webvtt_negative_offset_drops_nonpositive_end_cues
+FAILED tests/test_outputs.py::test_28_m3_webvtt_overlap_repair_monotonic_non_overlapping
+FAILED tests/test_outputs.py::test_29_m3_subtitles_auto_linked_into_abr_master_playlist
+FAILED tests/test_outputs.py::test_30_m3_malformed_webvtt_rejected_400 - asse...
+FAILED tests/test_outputs.py::test_31_m4_priority_preemption_runs_higher_priority_first
+FAILED tests/test_outputs.py::test_32_m4_dag_dependencies_block_downstream_until_parent_completes
+FAILED tests/test_outputs.py::test_33_m4_circular_dag_dependency_rejected_400
+FAILED tests/test_outputs.py::test_34_m4_exponential_backoff_retry_and_eventual_recovery
+FAILED tests/test_outputs.py::test_35_m4_retry_exhaustion_transitions_to_dead_letter
+FAILED tests/test_outputs.py::test_36_m4_job_key_idempotency_and_16_thread_concurrent_tick_no_duplicates
+======================== 24 failed, 12 passed in 0.38s =========================

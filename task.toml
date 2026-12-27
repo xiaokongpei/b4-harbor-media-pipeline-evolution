@@ -1,0 +1,19 @@
+version = "1.0"
+
+[metadata]
+author_name = "antigravity-forge"
+difficulty = "hard"
+category = "cross-module-feature-evolution"
+tags = ["media-processing", "hls", "abr", "webvtt", "resumable-upload", "dag-scheduler", "harbor", "python"]
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory = "4G"
+storage = "10G"
+
+[agent]
+timeout_sec = 3600.0
+
+[verifier]
+timeout_sec = 300.0

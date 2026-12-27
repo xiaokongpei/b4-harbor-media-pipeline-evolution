@@ -1,0 +1,1 @@
+"""Legacy subtitle storage module."""
